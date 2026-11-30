@@ -1,0 +1,22 @@
+{
+  "name": "cursor-unreal-engine-skills",
+  "version": "0.1.0",
+  "description": "Operate a local Unreal Editor through Epic's Unreal MCP and read version-matched built-in UE 5.8 and 5.9 workflows from Cursor. Unofficial adaptation of Epic Games' Claude Code skills.",
+  "author": {
+    "name": "liuli-zsl"
+  },
+  "license": "MIT",
+  "keywords": ["unreal-engine", "mcp", "cursor"],
+  "logo": "assets/logo.svg",
+  "variables": {
+    "type": "object",
+    "properties": {
+      "UNREAL_MCP_URL": {
+        "type": "string",
+        "title": "Unreal MCP URL",
+        "description": "Streamable HTTP address of the Unreal Editor MCP server. The default is the editor's first-setup address.",
+        "default": "http://127.0.0.1:8000/mcp"
+      }
+    }
+  }
+}

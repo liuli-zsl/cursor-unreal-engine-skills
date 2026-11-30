@@ -1,0 +1,21 @@
+{
+  "name": "cursor-unreal-engine-skills",
+  "owner": {
+    "name": "liuli-zsl"
+  },
+  "metadata": {
+    "description": "Cursor plugins for operating a local Unreal Editor and reading built-in UE 5.8 and 5.9 workflows.",
+    "pluginRoot": "plugins"
+  },
+  "plugins": [
+    {
+      "name": "cursor-unreal-engine-skills",
+      "source": "cursor-unreal-engine-skills",
+      "description": "Operate a local Unreal Editor through Epic's Unreal MCP and read version-matched built-in UE 5.8 and 5.9 workflows from Cursor. Unofficial adaptation of Epic Games' Claude Code skills.",
+      "license": "MIT",
+      "keywords": ["unreal-engine", "mcp", "cursor"],
+      "category": "Developer Tools",
+      "logo": "assets/logo.svg"
+    }
+  ]
+}

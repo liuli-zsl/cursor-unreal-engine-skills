@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "unreal": {
+      "url": "${UNREAL_MCP_URL}"
+    }
+  }
+}
