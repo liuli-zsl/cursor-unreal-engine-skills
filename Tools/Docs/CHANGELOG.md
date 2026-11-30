@@ -2,6 +2,17 @@
 
 按版本记录本仓库及可安装插件的实际修改与验证范围，最新版本置顶。
 
+## 0.1.1 — 2026-11-30
+
+- 补录插件 `0.1.0` 在运行中的编辑器上完成的只读验收，并准备公开仓库。技能正文和 `mcp.json` 没有改动。
+- `plugin.json` 写入 `homepage` 与 `repository`：`https://github.com/liuli-zsl/cursor-unreal-engine-skills`。双语首页改为先克隆该仓库再复制到 Cursor local plugins，并给出 GitHub Issues。
+- 验收（插件 `0.1.0`，记录于 `0.1.1`）：
+  - UE 5.8.4（CL 58902052），自定义地址 `http://127.0.0.1:9999/mcp`：`list_toolsets`、`describe_toolset`、`call_tool` 可用。当前关卡 `/Temp/Untitled_1`，选中 Actor 为 `[]`，`ListSkills` 返回 20 个键，`GetSkills` 读回 Blueprint Basics 的 Python 正文和 PCG 图生成蓝图资产。离线读取器用 `UE 5.8` 安装对准了 `BlueprintBasicsSkill`。
+  - UE 5.9.0（CL 60738873），同一地址：`list_toolsets` 返回 150 个工具集，实时工具列表含 `describe_toolsets`、`describe_tools`、`list_toolsets`、`call_tool` 共 70 个工具。`ListSkills` 返回 87 个键。`GetSkills` 读回 `unreal-log-triage`（5,499 字符）、`SequencerCameraSkill`（8,080 字符）和 PCG 图生成蓝图资产（10,114 字符）。选中 Actor 为 `[]`。离线读取器用 `UE 5.9` 安装对准了 `SequencerCameraSkill`。
+  - 从 5.8 换到 5.9 后，Cursor 仍缓存 `describe_toolset`，调用返回 `Unknown tool: describe_toolset`。刷新 `unreal` 服务前，`list_toolsets` 和 `call_tool` 已经到达 5.9 编辑器。
+  - 本机 8000 端口由其他进程占用，不是这两次编辑器会话。成功的连接使用的是 **Plugins → Configure** 中保存的 9999 地址。
+- 发布说明：`v0.1.1` 是首次公开版本，包含 `0.1.0` 的插件内容。这是 Cursor 技能插件，安装方式是复制插件目录或从 GitHub 导入，不附带需要编译的 UE 模块。
+
 ## 0.1.0 — 2026-11-30
 
 - 建立 Cursor 插件 `cursor-unreal-engine-skills`。四个技能、`shared.csv`、`ue5.9.csv` 与 `engine_workflows.py` 从 `antigravity-unreal-engine-skills` 0.1.8 迁入，对应 Epic 上游 `unreal-engine-skills-for-claude-code-plugin` 3.1.2 与 `codex-unreal-engine-skills` 0.1.8。

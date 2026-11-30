@@ -4,21 +4,23 @@
 
 在本地 Cursor 会话中通过 MCP 操作 Unreal Editor、按目标版本检索内置引擎工作流，或编写工具集与 Unreal Agent Skill。本插件基于 [Epic 官方 Claude Code 插件](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin) 改编，为非官方适配版。
 
-当前版本 **0.1.0**，同一插件支持 **UE 5.8 和 5.9**。三个源自上游的技能已同步 Epic **3.1.2** 更新，内容从 Antigravity 适配版 **0.1.8** 迁入。
+当前版本 **0.1.1**，同一插件支持 **UE 5.8 和 5.9**。三个源自上游的技能已同步 Epic **3.1.2** 更新，内容从 Antigravity 适配版 **0.1.8** 迁入。
 
 ## 安装
 
-需要 Cursor，以及 Python 3（`python`，供离线工作流读取器使用）。在 Windows（PowerShell）中，于本工作副本根目录把可安装插件目录复制到 Cursor 的本地插件目录：
+需要 Cursor，以及 Python 3（`python`，供离线工作流读取器使用）。在 Windows（PowerShell）中克隆仓库，再把可安装插件目录复制到 Cursor 的本地插件目录：
 
 ```powershell
+git clone https://github.com/liuli-zsl/cursor-unreal-engine-skills.git
+cd cursor-unreal-engine-skills
 robocopy plugins\cursor-unreal-engine-skills "$env:USERPROFILE\.cursor\plugins\local\cursor-unreal-engine-skills" /MIR /XD __pycache__
 ```
 
 `robocopy` 退出码小于 `8` 表示成功。复制后执行 **Developer: Reload Window**。
 
-插件 MCP 服务 `unreal` 通过 Streamable HTTP 直接连接 Unreal Editor。地址是插件变量 `UNREAL_MCP_URL`，默认 `http://127.0.0.1:8000/mcp`。审批提示中的名称是 `plugin-cursor-unreal-engine-skills-unreal`。
+也可以在 **Customize → From GitHub Repository** 导入该仓库。仓库根目录包含 [`.cursor-plugin/marketplace.json`](.cursor-plugin/marketplace.json)。
 
-仓库公开之后，可在 **Customize → From GitHub Repository** 导入。仓库根目录包含 [`.cursor-plugin/marketplace.json`](.cursor-plugin/marketplace.json)。公开之前，以上述复制命令为可用安装方式。
+插件 MCP 服务 `unreal` 通过 Streamable HTTP 直接连接 Unreal Editor。地址是插件变量 `UNREAL_MCP_URL`，默认 `http://127.0.0.1:8000/mcp`。审批提示中的名称是 `plugin-cursor-unreal-engine-skills-unreal`。
 
 ## 编辑器配置与第一次连接验证
 
@@ -89,8 +91,9 @@ MCP 连接允许代理对运行中的编辑器执行广泛操作，包括通过 
 | 范围 | 结果 |
 | --- | --- |
 | 静态检查（`0.1.0`） | `python -m unittest discover -s tests -v` 通过（`2` 项）。`shared.csv` 有 `21` 条数据，`ue5.9.csv` 有 `57` 条。插件、marketplace 与 MCP 的 JSON 可解析。每个技能的 `name` 与目录名一致。相对链接可解析。 |
-| 本机插件副本（`0.1.0`） | `robocopy` 复制到 `%USERPROFILE%\.cursor\plugins\local\cursor-unreal-engine-skills`，退出码 `1`，`15` 个文件的 SHA-256 与源码一致。 |
-| 宿主加载与编辑器调用 | `0.1.0` 未执行。本次没有重新加载窗口，因此没有观察到 `${UNREAL_MCP_URL}` 是否被替换。也没有对运行中的编辑器做只读调用。 |
+| 本机插件副本（`0.1.0`） | `robocopy` 复制到 `%USERPROFILE%\.cursor\plugins\local\cursor-unreal-engine-skills`，退出码 `1`，`15` 个文件的 SHA-256 与源码一致。Cursor 已加载该插件、4 个技能和 `unreal` 服务。 |
+| UE 5.8.4 只读调用（`0.1.0`，端口 `9999`） | CL 58902052。`list_toolsets`、`describe_toolset` 和 `call_tool` 可用。当前关卡为 `/Temp/Untitled_1`，选中 Actor 返回 `[]`。`ListSkills` 返回 20 个键。`GetSkills` 读回了 Blueprint Basics 的 Python 技能和 PCG 图生成蓝图资产。 |
+| UE 5.9.0 只读调用（`0.1.0`，端口 `9999`） | CL 60738873。`list_toolsets` 返回 150 个工具集。`ListSkills` 返回 87 个键。`GetSkills` 读回了日志分析 Markdown 技能（5,499 字符）、Sequencer 相机 Python 技能（8,080 字符）和 PCG 图生成蓝图资产（10,114 字符）。选中 Actor 返回 `[]`。该编辑器公布的是 `describe_toolsets` 和 `describe_tools`。仍缓存上一台编辑器 `describe_toolset` 的 Cursor 会话会收到 `Unknown tool`，刷新该 MCP 服务后才会换成 5.9 的发现工具。`list_toolsets` 和 `call_tool` 已经到达这台编辑器。 |
 
 各版本记录见 [Tools/Docs/CHANGELOG.md](Tools/Docs/CHANGELOG.md)。
 
@@ -121,7 +124,7 @@ python -m unittest discover -s tests -v
 
 ## 支持与反馈
 
-本 Cursor 适配版由 `liuli-zsl` 维护。仓库公开之后，安装或连接问题可在该仓库的 GitHub Issues 反馈。
+本 Cursor 适配版由 `liuli-zsl` 维护。安装或连接问题可在 [GitHub Issues](https://github.com/liuli-zsl/cursor-unreal-engine-skills/issues) 反馈。
 
 ## 许可证
 

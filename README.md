@@ -4,21 +4,23 @@ English | [简体中文](README.zh-CN.md)
 
 Use a local Cursor session to operate Unreal Editor through MCP, read version-matched built-in workflows for your project, or author toolsets and Unreal Agent Skills. This unofficial plugin adapts [Epic's Claude Code skills](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin) and brings versioned UE workflow lookup into Cursor.
 
-Version **0.1.0** supports **UE 5.8 and 5.9** in one plugin. Its three upstream-derived skills incorporate Epic's **3.1.2** update, ported from the Antigravity adaptation **0.1.8**.
+Version **0.1.1** supports **UE 5.8 and 5.9** in one plugin. Its three upstream-derived skills incorporate Epic's **3.1.2** update, ported from the Antigravity adaptation **0.1.8**.
 
 ## Install
 
-Requires Cursor, and Python 3 (`python`) for the offline workflow reader. On Windows (PowerShell), from this checkout, copy the installable plugin directory into Cursor's local plugins folder:
+Requires Cursor, and Python 3 (`python`) for the offline workflow reader. On Windows (PowerShell), clone the repository and copy the installable plugin directory into Cursor's local plugins folder:
 
 ```powershell
+git clone https://github.com/liuli-zsl/cursor-unreal-engine-skills.git
+cd cursor-unreal-engine-skills
 robocopy plugins\cursor-unreal-engine-skills "$env:USERPROFILE\.cursor\plugins\local\cursor-unreal-engine-skills" /MIR /XD __pycache__
 ```
 
 `robocopy` exit codes below `8` indicate success. Then run **Developer: Reload Window**.
 
-The plugin MCP server `unreal` connects directly to the Unreal Editor over Streamable HTTP. Its address is the plugin variable `UNREAL_MCP_URL`, which defaults to `http://127.0.0.1:8000/mcp`. Approval prompts show the server as `plugin-cursor-unreal-engine-skills-unreal`.
+You can also import the repository from **Customize → From GitHub Repository**. The repository root contains [`.cursor-plugin/marketplace.json`](.cursor-plugin/marketplace.json).
 
-After this repository is public, import it from **Customize → From GitHub Repository**. The repository root contains [`.cursor-plugin/marketplace.json`](.cursor-plugin/marketplace.json). This checkout is the install source that works before that publication.
+The plugin MCP server `unreal` connects directly to the Unreal Editor over Streamable HTTP. Its address is the plugin variable `UNREAL_MCP_URL`, which defaults to `http://127.0.0.1:8000/mcp`. Approval prompts show the server as `plugin-cursor-unreal-engine-skills-unreal`.
 
 ## Editor setup and first verification
 
@@ -89,8 +91,9 @@ Compilation, Live Coding, and scripts that trigger compilation require explicit 
 | Scope | Result |
 | --- | --- |
 | Static checks (`0.1.0`) | `python -m unittest discover -s tests -v` passed (`2` tests). `shared.csv` has `21` data rows and `ue5.9.csv` has `57`. Plugin, marketplace, and MCP JSON parse. Each skill `name` matches its directory. Relative Markdown links resolve. |
-| Local plugin copy (`0.1.0`) | `robocopy` to `%USERPROFILE%\.cursor\plugins\local\cursor-unreal-engine-skills` exited `1` and copied `15` files. SHA-256 matches the source. |
-| Host load and editor calls | Not run for `0.1.0`. The window was not reloaded, so substitution of `${UNREAL_MCP_URL}` was not observed. No read-only call was made against a running editor. |
+| Local plugin copy (`0.1.0`) | `robocopy` to `%USERPROFILE%\.cursor\plugins\local\cursor-unreal-engine-skills` exited `1` and copied `15` files. SHA-256 matches the source. Cursor loaded the plugin, its four skills, and the `unreal` server. |
+| UE 5.8.4 read-only (`0.1.0`, port `9999`) | CL 58902052. `list_toolsets`, `describe_toolset`, and `call_tool` worked. The open level was `/Temp/Untitled_1`. Selected actors returned `[]`. `ListSkills` returned 20 keys. `GetSkills` read the Blueprint Basics Python skill and the PCG graph-generation Blueprint asset. |
+| UE 5.9.0 read-only (`0.1.0`, port `9999`) | CL 60738873. `list_toolsets` returned 150 toolsets. `ListSkills` returned 87 keys. `GetSkills` read the log-triage Markdown skill (5,499 characters), the Sequencer camera Python skill (8,080 characters), and the PCG graph-generation Blueprint asset (10,114 characters). Selected actors returned `[]`. This editor advertises `describe_toolsets` and `describe_tools`. A Cursor session that still had the previous editor's `describe_toolset` received `Unknown tool` until that server is refreshed. `list_toolsets` and `call_tool` still reached this editor. |
 
 See [Tools/Docs/CHANGELOG.md](Tools/Docs/CHANGELOG.md) for the version record.
 
@@ -121,7 +124,7 @@ python -m unittest discover -s tests -v
 
 ## Support
 
-`liuli-zsl` maintains this Cursor adaptation. After this repository is public, report installation and connection problems in its GitHub Issues.
+`liuli-zsl` maintains this Cursor adaptation. Report installation and connection problems in [GitHub Issues](https://github.com/liuli-zsl/cursor-unreal-engine-skills/issues).
 
 ## License
 

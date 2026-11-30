@@ -35,7 +35,7 @@
 - 首页面向希望用本机 Cursor 操作 Unreal Editor 的开发者。开头说明可以用它连接编辑器、按版本读取内置工作流，或编写工具集和引擎技能。在插件可安装后，首页优先说明把 `plugins/cursor-unreal-engine-skills` 复制到本机 Cursor local plugins、默认地址 `http://127.0.0.1:8000/mcp`、在目标 UE 编辑器启用 Unreal MCP 与工具集，以及在 Cursor 对话中通过“读取当前选中的 Actor”验证第一次连接。返回空列表也是有效结果。
 - 从 `plugins/cursor-unreal-engine-skills/.cursor-plugin/plugin.json` 核对身份与版本，从 `mcp.json` 核对连接变量，从 `skills/*/SKILL.md` 核对技能入口，从 `Tools/Docs/CHANGELOG.md` 核对历史细节。仅将对读者有参考价值的验证结论保留在首页。
 - 更新首页后，逐一核对改动涉及的相对链接与命令参数，确保中英文首页（`README.md` 与 `README.zh-CN.md`）的版本号、安装步骤、地址配置与验证范围一致。
-- 本项目维护者为 `liuli-zsl`（非官方适配，未与 Epic Games 关联）。仓库尚未推送到远程时，首页以本机复制安装为可用入口；GitHub 导入写为仓库公开之后的步骤，不把尚未创建的远程写成已经可以克隆。
+- 本项目维护者为 `liuli-zsl`（非官方适配，未与 Epic Games 关联）。公开仓库为 `https://github.com/liuli-zsl/cursor-unreal-engine-skills`，反馈入口为其 GitHub Issues。首页同时保留从本机工作副本复制到 Cursor local plugins 的安装方式。
 
 ## 版本、文档与提交
 
@@ -43,7 +43,7 @@
 
 1. 每次提交都在仓库根目录下的 `Tools/Docs/CHANGELOG.md` 顶部记录版本、日期和实际变化，并同步 `README.md` 与 `README.zh-CN.md` 的当前版本及受影响说明。提交前取得的验证结果并入本次条目。
 2. 提交标题先中文、后英文，用 ` / ` 分隔，描述同一项具体改动；使用正文时，每项说明也先中文、后英文。
-3. 只作本地提交与本地标签。只有用户明确要求时才执行 `git push`（含标签）或创建远程仓库。
+3. 远程 `origin` 指向 `https://github.com/liuli-zsl/cursor-unreal-engine-skills`。只作本地提交与本地标签；只有用户明确要求时才执行 `git push`（含标签）或创建远程仓库。
 
 ## 本地任务计划
 
