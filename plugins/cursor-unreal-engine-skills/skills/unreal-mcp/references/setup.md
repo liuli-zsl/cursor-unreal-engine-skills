@@ -135,17 +135,28 @@ intended connection.
 
 ## 5. Verify the actual state
 
-1. Check UE's `LogModelContextProtocol` and `LogHttpListener` output for startup
+1. Resolve the endpoint before probing. Prefer **Plugins → Configure**
+   `UNREAL_MCP_URL`, then the project's `ServerPortNumber` /
+   `ServerUrlPath`. Do **not** start by probing `8000` when those differ.
+   Use [`../scripts/resolve_mcp_url.py`](../scripts/resolve_mcp_url.py):
+
+```sh
+python skills/unreal-mcp/scripts/resolve_mcp_url.py --project "<project root or .uproject>" --probe --json
+```
+
+2. Check UE's `LogModelContextProtocol` and `LogHttpListener` output for startup
    and successful binding on the intended port.
-2. Refresh or reconnect the MCP server in Cursor's MCP settings when a changed
-   connection requires a new tool list.
-3. Discover the MCP tools and perform a read-only Unreal domain call, such as
+3. Refresh or reconnect the MCP server in Cursor's MCP settings when a changed
+   connection requires a new tool list, or when Cursor connected while the
+   editor was still down (failed connects can stay non-retryable until refresh).
+4. Discover the MCP tools and perform a read-only Unreal domain call, such as
    `GetSelectedActors` after reading its live schema.
-4. Report an empty result as no selected actors, not a connection error.
+5. Report an empty result as no selected actors, not a connection error.
 
 A TCP connection or HTTP response (including 404) does not establish MCP
 initialization. An initialized session or cached tool list alone does not prove
-that an editor domain call can currently execute.
+that an editor domain call can currently execute. A process listening on 8000
+that is not Unreal Editor is unrelated to a Configure value that points elsewhere.
 
 ## Optional proxy
 

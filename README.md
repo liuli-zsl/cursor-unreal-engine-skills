@@ -4,7 +4,7 @@ English | [简体中文](README.zh-CN.md)
 
 Use a local Cursor session to operate Unreal Editor through MCP, read version-matched built-in workflows for your project, or author toolsets and Unreal Agent Skills. This unofficial plugin adapts [Epic's Claude Code skills](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin) and brings versioned UE workflow lookup into Cursor.
 
-Version **0.1.1** supports **UE 5.8 and 5.9** in one plugin. Its three upstream-derived skills incorporate Epic's **3.1.2** update, ported from the Antigravity adaptation **0.1.8**.
+Version **0.1.2** supports **UE 5.8 and 5.9** in one plugin. Its three upstream-derived skills incorporate Epic's **3.1.2** update, ported from the Antigravity adaptation **0.1.8**. Connection checks prefer the **Plugins → Configure** URL and the project's MCP port before the first-setup `8000` default.
 
 ## Install
 
@@ -90,6 +90,7 @@ Compilation, Live Coding, and scripts that trigger compilation require explicit 
 
 | Scope | Result |
 | --- | --- |
+| Endpoint resolution (`0.1.2`) | `resolve_mcp_url.py` unit tests pass. Against a local project with `ServerPortNumber=9999`, `--probe` succeeds and prefers the configured URL over the `8000` default. |
 | Static checks (`0.1.0`) | `python -m unittest discover -s tests -v` passed (`2` tests). `shared.csv` has `21` data rows and `ue5.9.csv` has `57`. Plugin, marketplace, and MCP JSON parse. Each skill `name` matches its directory. Relative Markdown links resolve. |
 | Local plugin copy (`0.1.0`) | `robocopy` to `%USERPROFILE%\.cursor\plugins\local\cursor-unreal-engine-skills` exited `1` and copied `15` files. SHA-256 matches the source. Cursor loaded the plugin, its four skills, and the `unreal` server. |
 | UE 5.8.4 read-only (`0.1.0`, port `9999`) | CL 58902052. `list_toolsets`, `describe_toolset`, and `call_tool` worked. The open level was `/Temp/Untitled_1`. Selected actors returned `[]`. `ListSkills` returned 20 keys. `GetSkills` read the Blueprint Basics Python skill and the PCG graph-generation Blueprint asset. |

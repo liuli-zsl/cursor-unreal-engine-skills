@@ -1,6 +1,6 @@
 {
   "name": "cursor-unreal-engine-skills",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Operate a local Unreal Editor through Epic's Unreal MCP and read version-matched built-in UE 5.8 and 5.9 workflows from Cursor. Unofficial adaptation of Epic Games' Claude Code skills.",
   "author": {
     "name": "liuli-zsl"

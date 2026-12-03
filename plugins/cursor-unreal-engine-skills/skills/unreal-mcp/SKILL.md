@@ -13,15 +13,17 @@ changes the client integration, not the Unreal tool implementations.
 - The plugin's [`mcp.json`](../../mcp.json) declares the MCP server `unreal`.
   Cursor connects it directly to the Unreal Editor over Streamable HTTP. The
   address is the plugin variable `UNREAL_MCP_URL`, which defaults to UE's
-  official first-setup address `http://127.0.0.1:8000/mcp`. Approval prompts
-  show this server as `plugin-cursor-unreal-engine-skills-unreal`.
+  official first-setup address `http://127.0.0.1:8000/mcp` only when the user
+  has not saved a Configure value. Approval prompts show this server as
+  `plugin-cursor-unreal-engine-skills-unreal`.
 - To view or change the address, open **Plugins → Configure** for this plugin
   and edit **Unreal MCP URL**. Cursor stores the saved value, so reinstalling
   or upgrading the plugin does not reset it. The installed `mcp.json` is
   read-only in Cursor; do not edit that copy to change the address.
 - If the Unreal Editor starts after Cursor loads the plugin, refresh or
   reconnect the `unreal` server in Cursor's MCP settings so the tool list is
-  fetched again.
+  fetched again. A failed connect while the editor was down can stay
+  non-retryable until that refresh.
 - Discover the actual tool handles rather than guessing their names. Use the
   tools the connected server advertises.
 - When connecting to multiple concurrently running editors at once, do not
@@ -34,6 +36,29 @@ changes the client integration, not the Unreal tool implementations.
   only when the user explicitly asks for that configuration change.
 - When the Unreal Editor is closed or its MCP server is stopped, Unreal tool
   calls returning an offline error is expected.
+
+## Connection test order
+
+When diagnosing reachability, **never lead with port 8000** if a configured
+address exists. Prefer the already-wired Cursor plugin MCP tools first. For an
+out-of-band probe, resolve the URL with
+[`scripts/resolve_mcp_url.py`](scripts/resolve_mcp_url.py) in this order:
+
+1. Explicit `--url` from the user or current task
+2. Environment `UNREAL_MCP_URL`
+3. Recent Cursor logs for this plugin's configured origin (Plugins → Configure)
+4. Target project's `EditorPerProjectUserSettings.ini` `ServerPortNumber` /
+   `ServerUrlPath`
+5. Only then the first-setup default `http://127.0.0.1:8000/mcp`
+
+Example against the open project:
+
+```sh
+python skills/unreal-mcp/scripts/resolve_mcp_url.py --project "<project root or .uproject>" --probe --json
+```
+
+Report the resolved `url` and `source`. A listener on 8000 owned by a
+non-Unreal process is not the configured editor endpoint.
 
 ## Cursor operating contract
 
@@ -103,10 +128,12 @@ Use [setup.md](references/setup.md) for setup and
 [operations.md](references/operations.md) for errors, ports, stale schemas, or
 optional proxy recovery. Missing tools alone do not prove the editor is stopped.
 
-Confirm live connectivity with a successful read-only Unreal tool call, such as
-reading selected actors. An empty selection is a valid result. HTTP reachability,
-a proxy status, and a cached tool list are weaker checks; report them separately.
-If a call fails, give the exact error and distinguish facts from hypotheses.
+Resolve the endpoint with the [connection test order](#connection-test-order)
+before probing. Confirm live connectivity with a successful read-only Unreal
+tool call on that endpoint, such as reading selected actors. An empty selection
+is a valid result. HTTP reachability, a proxy status, and a cached tool list are
+weaker checks; report them separately. If a call fails, give the exact error and
+distinguish facts from hypotheses.
 
 ## Companion skills
 

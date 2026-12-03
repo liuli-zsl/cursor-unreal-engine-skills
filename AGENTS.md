@@ -23,6 +23,7 @@
 - 使用 Cursor 插件清单 `.cursor-plugin/plugin.json`。本插件声明技能和 MCP，不附带 rules、agents、commands 或 hooks。
 - `mcp.json` 的服务器键为 `unreal`。`url` 使用插件变量 `${UNREAL_MCP_URL}`，默认值为 `http://127.0.0.1:8000/mcp`。审批提示中的名称是 `plugin-cursor-unreal-engine-skills-unreal`。
 - 用户在 **Plugins → Configure** 修改 `UNREAL_MCP_URL`。已保存的值由 Cursor 保管，重装或升级插件不会把它写回默认地址。安装副本里的 `mcp.json` 在 Cursor 中为只读，不要靠改那个文件来换地址。
+- 连接诊断与探测优先使用已配置地址（Configure / 工程 `ServerPortNumber`），禁止在存在配置时先探默认 `8000`。解析与探测脚本为 `skills/unreal-mcp/scripts/resolve_mcp_url.py`。
 - 同时连接多个编辑器时，在用户配置 `~/.cursor/mcp.json` 或项目配置 `.cursor/mcp.json` 中新增不同名的 `url` 条目。代理只在用户明确要求时才修改这两处配置。
 - 技能置于 `skills/<name>/SKILL.md`，frontmatter 的 `name` 与目录名一致，并包含 `description`。
 - 不搬入其他宿主的专有文件：Antigravity 的 `mcp_config.json`、`scripts/unreal-mcp-server.mjs`、`assets/settings.html`；Codex 的 `agents/openai.yaml`、`openai/settings` 设置服务和 `.agents/plugins/marketplace.json`；DeepSeek Harness 的 `package.json`、`cordis.patch.yml` 和端口表单。

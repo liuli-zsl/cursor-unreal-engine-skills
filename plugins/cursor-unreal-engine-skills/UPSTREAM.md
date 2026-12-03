@@ -5,7 +5,7 @@ Origin chain:
 1. [EpicGames/unreal-engine-skills-for-claude-code-plugin](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin) — upstream 3.1.2 (`0e27bde2b55c5d3f6948532f4296aaa3654d8f4b`) and reviewed 3.1.1 (`a6aa73ada02a9fb1f5415bec491f9942c519b297`).
 2. `codex-unreal-engine-skills` 0.1.8 — Codex adaptation of Epic's skills plus the versioned `unreal-engine-workflows` lookup for UE 5.8 and 5.9.
 3. `antigravity-unreal-engine-skills` 0.1.8 — Antigravity adaptation used as the source for this port.
-4. `cursor-unreal-engine-skills` 0.1.0 — this Cursor adaptation (plugin directory and manifest `name`: `cursor-unreal-engine-skills`). Version 0.1.1 records the later read-only checks against UE 5.8.4 and UE 5.9.0; it does not change the skill text or the MCP connection.
+4. `cursor-unreal-engine-skills` 0.1.2 — this Cursor adaptation (plugin directory and manifest `name`: `cursor-unreal-engine-skills`). Version 0.1.1 records the later read-only checks against UE 5.8.4 and UE 5.9.0; it does not change the skill text or the MCP connection.
 
 This is an unofficial local adaptation, not an official Epic Games or Cursor distribution.
 The upstream MIT license is preserved verbatim in `LICENSE`. The original C++ and Python fenced examples in `create-toolset` and `unreal-skill` are retained. The plugin icon `assets/logo.svg` comes from `dsh-unreal-engine-skills` (MIT) by way of the Antigravity adaptation.
@@ -16,6 +16,7 @@ The upstream MIT license is preserved verbatim in `LICENSE`. The original C++ an
 - Connects directly to Unreal Editor over Streamable HTTP. `mcp.json` declares the server key `unreal` with `url` set to the plugin variable `${UNREAL_MCP_URL}`. The variable defaults to `http://127.0.0.1:8000/mcp`. Users change it under **Plugins → Configure**. Cursor keeps that saved value across reinstalls, and the installed `mcp.json` stays read-only.
 - Additional simultaneous editors use a differently named `url` entry in `~/.cursor/mcp.json` or the project's `.cursor/mcp.json`.
 - Updated skill, setup, and operations guidance for Cursor's MCP discovery, the Configure variable, and offline workflow lookup from the installed skill directory.
+- Added `skills/unreal-mcp/scripts/resolve_mcp_url.py` so connection probes resolve Configure / project port before the UE first-setup `8000` default.
 - Kept task-scoped guidance only (no hooks, no always-on rules, and no bundled build/test/cook runner). Did not carry over the Antigravity Node bridge, settings page, or the Codex and DeepSeek Harness settings services.
 
 ## Built-in workflows in 0.1.0

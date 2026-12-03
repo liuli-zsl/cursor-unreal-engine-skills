@@ -2,6 +2,14 @@
 
 按版本记录本仓库及可安装插件的实际修改与验证范围，最新版本置顶。
 
+## 0.1.2 — 2026-12-02
+
+- 连接诊断改为**优先使用已配置地址**，不再先探默认 `8000`。新增 `skills/unreal-mcp/scripts/resolve_mcp_url.py`：按 `--url` → 环境变量 `UNREAL_MCP_URL` → Cursor 插件日志 origin → 工程 `EditorPerProjectUserSettings.ini` 的 `ServerPortNumber`/`ServerUrlPath` → 最后才回退 `http://127.0.0.1:8000/mcp`；支持 `--probe`。
+- 更新 `unreal-mcp` 的 `SKILL.md`、`setup.md`、`operations.md`：写明探测顺序；补充 Cursor 在编辑器未就绪时连失败后需刷新 MCP 的说明。
+- 验证：
+  - `python -m unittest discover -s tests -v` 通过（含新增 `test_resolve_mcp_url.py`）。
+  - 对本机 `UE_Country_VR`（ini 为 `ServerPortNumber=9999`）执行 `resolve_mcp_url.py --project ... --probe`：解析到 `http://127.0.0.1:9999/mcp` 且 initialize 成功；Cursor 日志亦显示插件 origin 为 `9999`（并非默认 8000）。
+
 ## 0.1.1 — 2026-11-30
 
 - 补录插件 `0.1.0` 在运行中的编辑器上完成的只读验收，并准备公开仓库。技能正文和 `mcp.json` 没有改动。

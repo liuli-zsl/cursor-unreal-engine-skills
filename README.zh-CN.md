@@ -4,7 +4,7 @@
 
 在本地 Cursor 会话中通过 MCP 操作 Unreal Editor、按目标版本检索内置引擎工作流，或编写工具集与 Unreal Agent Skill。本插件基于 [Epic 官方 Claude Code 插件](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin) 改编，为非官方适配版。
 
-当前版本 **0.1.1**，同一插件支持 **UE 5.8 和 5.9**。三个源自上游的技能已同步 Epic **3.1.2** 更新，内容从 Antigravity 适配版 **0.1.8** 迁入。
+当前版本 **0.1.2**，同一插件支持 **UE 5.8 和 5.9**。三个源自上游的技能已同步 Epic **3.1.2** 更新，内容从 Antigravity 适配版 **0.1.8** 迁入。连接诊断优先使用 **Plugins → Configure** 中的地址与工程端口，不再默认先探 `8000`。
 
 ## 安装
 
@@ -90,6 +90,7 @@ MCP 连接允许代理对运行中的编辑器执行广泛操作，包括通过 
 
 | 范围 | 结果 |
 | --- | --- |
+| 连接地址解析（`0.1.2`） | `resolve_mcp_url.py` 单元测试通过。对本机工程（`ServerPortNumber=9999`）解析并 `--probe` 成功，优先命中配置地址而非默认 `8000`。 |
 | 静态检查（`0.1.0`） | `python -m unittest discover -s tests -v` 通过（`2` 项）。`shared.csv` 有 `21` 条数据，`ue5.9.csv` 有 `57` 条。插件、marketplace 与 MCP 的 JSON 可解析。每个技能的 `name` 与目录名一致。相对链接可解析。 |
 | 本机插件副本（`0.1.0`） | `robocopy` 复制到 `%USERPROFILE%\.cursor\plugins\local\cursor-unreal-engine-skills`，退出码 `1`，`15` 个文件的 SHA-256 与源码一致。Cursor 已加载该插件、4 个技能和 `unreal` 服务。 |
 | UE 5.8.4 只读调用（`0.1.0`，端口 `9999`） | CL 58902052。`list_toolsets`、`describe_toolset` 和 `call_tool` 可用。当前关卡为 `/Temp/Untitled_1`，选中 Actor 返回 `[]`。`ListSkills` 返回 20 个键。`GetSkills` 读回了 Blueprint Basics 的 Python 技能和 PCG 图生成蓝图资产。 |
