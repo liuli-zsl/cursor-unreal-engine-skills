@@ -2,6 +2,10 @@
 
 按版本记录本仓库及可安装插件的实际修改与验证范围，最新版本置顶。
 
+## 0.1.3 — 2026-12-06
+
+- 共用技能改为点名或任务匹配时查阅。普通对话及恢复会话跳过技能加载，实际提交前仍核对仓库约定。
+
 ## 0.1.2 — 2026-12-02
 
 - 连接诊断改为**优先使用已配置地址**，不再先探默认 `8000`。新增 `skills/unreal-mcp/scripts/resolve_mcp_url.py`：按 `--url` → 环境变量 `UNREAL_MCP_URL` → Cursor 插件日志 origin → 工程 `EditorPerProjectUserSettings.ini` 的 `ServerPortNumber`/`ServerUrlPath` → 最后才回退 `http://127.0.0.1:8000/mcp`；支持 `--probe`。
