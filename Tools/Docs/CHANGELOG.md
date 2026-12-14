@@ -2,6 +2,12 @@
 
 按版本记录本仓库及可安装插件的实际修改与验证范围，最新版本置顶。
 
+## 0.1.5 — 2026-12-14
+
+- 补充[编辑器 Python 指南](../../plugins/cursor-unreal-engine-skills/skills/unreal-mcp/references/python-agents.md)。说明 `read_me`、符号查询、`execute_python` 的代码块、末尾表达式、日志和脚本内的异步工具调用。UE 5.9.0 实例没有暴露 Epic 文档提到的 `grep_stubs`，按实际工具列表选择。
+- 更新 Python 工具集、Agent Skill 和测试示例。在 UE 5.8.4（CL 58902052）与 UE 5.9.0（CL 61469031）的临时空工程中验证注册和只读版本查询。记录 5.9.0 在无界面环境使用 `ToolCallTestCase` 时可能遇到的控制台变量错误。使用 `unittest.TestCase` 复测，两次 Commandlet 均以 0 退出。
+- 13 项单元测试通过。本地插件入口与源码一致。使用显式指定的现有编辑器地址，`--probe --json` 在 UE 5.9.0 完成 MCP 初始化。未在 Cursor 会话内调用工具。
+
 ## 0.1.4 — 2026-12-14
 
 - 按 UE 5.9.0（CL 61469031）更新工作流，新增 AnimGenOffline、Kimodo 与 Mutable，更新 MeshTerrain 指引和 Canvas 1.1.0 来源说明。控件动画优先使用 `EditorToolset`，兼容早期的 `WidgetAnimationToolset`。保留旧构建的 3 份 Wasm 指南。系列清单共 81 项，`--engine` 逐项标出缺失文件。读取器会拒绝与安装不一致的明确补丁版本。

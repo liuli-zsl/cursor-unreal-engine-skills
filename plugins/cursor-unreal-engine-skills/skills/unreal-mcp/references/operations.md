@@ -40,8 +40,9 @@ When available, inspect `_meta["com.epicgames.unrealengine/instance"]` in the
 MCP `initialize` response (also available via `server/discover` on supported
 protocol versions). Match the reported project directory, engine directory and
 process ID to the intended editor. If the client might have retained an earlier
-connection, use its advertised Python execution tool, when available, to read
-`os.getpid()` in that session and compare it with the reported ID. On older
+connection, follow the [editor Python instructions](python-agents.md) if authorized.
+For the native 5.9 runner, start with `import os` and end with `os.getpid()`
+to compare the returned process ID with the reported ID. On older
 builds, check the process that owns the configured port and its executable and
 project command line. Resolve a mismatch before editing.
 

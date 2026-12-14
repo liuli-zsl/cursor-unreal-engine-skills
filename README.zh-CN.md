@@ -4,7 +4,9 @@
 
 在本地 Cursor 会话中通过 MCP 操作 Unreal Editor、按目标版本检索内置引擎工作流，或编写工具集与 Unreal Agent Skill。本插件基于 [Epic 官方 Claude Code 插件](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin) 改编，为非官方适配版。
 
-当前版本 **0.1.4**，同一插件支持 **UE 5.8 和 5.9**。三个源自上游的技能已同步 Epic **3.1.2** 更新，内容从 Antigravity 适配版 **0.1.8** 迁入。连接诊断优先使用 **Plugins → Configure** 中的地址与工程端口，不再默认先探 `8000`。
+当前版本 **0.1.5**，同一插件支持 **UE 5.8 和 5.9**。三个源自上游的技能已同步 Epic **3.1.2** 更新，内容从 Antigravity 适配版 **0.1.8** 迁入。连接诊断优先使用 **Plugins → Configure** 中的地址与工程端口，不再默认先探 `8000`。
+
+[用 AI 智能体运行编辑器 Python](plugins/cursor-unreal-engine-skills/skills/unreal-mcp/references/python-agents.md)。先用只读示例核对引擎版本，再按版本选择工具集注册和测试方式。
 
 ## 安装
 

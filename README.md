@@ -4,7 +4,9 @@ English | [简体中文](README.zh-CN.md)
 
 Use a local Cursor session to operate Unreal Editor through MCP, read version-matched built-in workflows for your project, or author toolsets and Unreal Agent Skills. This unofficial plugin adapts [Epic's Claude Code skills](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin) and brings versioned UE workflow lookup into Cursor.
 
-Version **0.1.4** supports **UE 5.8 and 5.9** in one plugin. Its three upstream-derived skills incorporate Epic's **3.1.2** update, ported from the Antigravity adaptation **0.1.8**. Connection checks prefer the **Plugins → Configure** URL and the project's MCP port before the first-setup `8000` default.
+Version **0.1.5** supports **UE 5.8 and 5.9** in one plugin. Its three upstream-derived skills incorporate Epic's **3.1.2** update, ported from the Antigravity adaptation **0.1.8**. Connection checks prefer the **Plugins → Configure** URL and the project's MCP port before the first-setup `8000` default.
+
+[Run editor Python with AI agents](plugins/cursor-unreal-engine-skills/skills/unreal-mcp/references/python-agents.md). Check the engine version with a read-only script, then choose the matching toolset registration and test workflow.
 
 ## Install
 

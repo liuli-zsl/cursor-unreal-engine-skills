@@ -1,6 +1,6 @@
 ---
 name: unreal-mcp
-description: "Inspect or change a live Unreal Editor through Epic's official MCP. Use for actual editor or asset tasks and connection diagnosis; skip conceptual Unreal questions that need no project access."
+description: "Inspect or change a live Unreal Editor through Epic's official MCP. Use for editor Python (execute_python), asset tasks and connection diagnosis; skip conceptual Unreal questions that need no project access."
 ---
 
 # Unreal MCP for Cursor
@@ -96,6 +96,10 @@ the tool's schema. Omit `toolset_name` for a top-level tool. Never dispatch
 
 When multiple editors are open, confirm which project and engine this session
 reaches before changing editor state. See [instance identification](references/operations.md#identify-the-editor).
+
+## Editor Python
+
+Before using `execute_python`, read [Python with Unreal MCP](references/python-agents.md). Check the provider and its schema first. For the UE 5.9 runner, call `read_me` once per conversation and look up APIs with `search_symbols` and `get_symbol`. Review the script and all nested calls against the authorized scope.
 
 ## Load relevant Unreal Agent Skills
 
