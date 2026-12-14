@@ -48,7 +48,7 @@ Work through these questions before writing anything.
 
 **2. Choose the implementation path.** Check which formats the target engine loads.
 
-- **Markdown (UE 5.9 Preview)**. Place `SKILL.md` in `<Project>/Skills/<folder>/` or `<EnabledPlugin>/Skills/<folder>/`. Supply `name` and `description` in YAML frontmatter followed by the instructions. Verify its returned skill key with `ListSkills` and `GetSkills`.
+- **Markdown (UE 5.9)**. Place `SKILL.md` in `<Project>/Skills/<folder>/` or `<EnabledPlugin>/Skills/<folder>/`. Supply `name` and `description` in YAML frontmatter followed by the instructions. Verify its returned skill key with `ListSkills` and `GetSkills`.
 
 - **Python class**: The right choice when the skill is part of a code plugin. It lives alongside the plugin's Python toolsets, is version-controlled with the plugin, and is registered automatically when the plugin loads.
 - **UAsset**: The right choice when the skill is project-specific and doesn't belong in a plugin. Create it directly in the Content Browser using `CreateSkill` via MCP. No code required.

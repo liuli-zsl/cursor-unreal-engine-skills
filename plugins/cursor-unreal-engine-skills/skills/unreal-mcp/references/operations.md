@@ -17,7 +17,7 @@ Run these from the Unreal Editor console (`~`) only when the task authorizes ser
 
 `tools/list` has two modes, controlled by the `bEnableToolSearch` UPROPERTY on `UModelContextProtocolSettings` (default `true`):
 
-- **`True`** (default): discover toolsets and dispatch through `call_tool`. The schema lookup differs between UE 5.8 and 5.9 Preview. Follow the [discovery workflow](../SKILL.md#discover-then-dispatch) for the advertised tools.
+- **`True`** (default): discover toolsets and dispatch through `call_tool`. The schema lookup differs between UE 5.8 and 5.9. Follow the [discovery workflow](../SKILL.md#discover-then-dispatch) for the advertised tools.
 - **`False`**: every toolset tool is registered as a native MCP tool at startup, schemas visible upfront. Used by the hash-mapping commandlet.
 
 To disable tool search, set `bEnableToolSearch=False` in the [settings section for the target engine](setup.md#3-start-the-intended-endpoint).

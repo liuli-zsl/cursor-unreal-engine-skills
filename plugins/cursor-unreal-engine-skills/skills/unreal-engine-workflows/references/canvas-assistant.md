@@ -1,6 +1,6 @@
 # Canvas and Assistant in UE 5.9
 
-These integration notes were checked against the 5.9.0 editor and its bundled Canvas 0.24.0 distribution. First confirm the target engine. Then check which integration the current session actually exposes.
+UE 5.9.0 CL 61469031 bundles Canvas server 1.1.0. Earlier checks used Canvas 0.24.0. First confirm the target engine. Then check which integration the current session actually exposes.
 
 ## Working in Canvas
 

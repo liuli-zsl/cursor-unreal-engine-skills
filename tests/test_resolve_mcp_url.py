@@ -1,9 +1,13 @@
 """Resolution order for Unreal MCP URL discovery."""
 
+from email.message import Message
 import importlib.util
+import io
+import json
 import os
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 
@@ -35,6 +39,43 @@ class ResolveMcpUrlTest(unittest.TestCase):
         url, source = self.mod.resolve_url("http://127.0.0.1:9999/mcp", allow_default=True)
         self.assertEqual(url, "http://127.0.0.1:9999/mcp")
         self.assertEqual(source, "--url")
+
+    def test_reject_invalid_endpoints_and_preserve_custom_path(self):
+        for value in ("file:///not-mcp", "http://", "http://localhost:0", "http://localhost:65536/mcp"):
+            with self.assertRaises(ValueError):
+                self.mod.resolve_url(value)
+        url = "https://[::1]:9443/custom/"
+        self.assertEqual(self.mod.resolve_url(url), (url, "--url"))
+
+    def probe_body(self, body, content_type="application/json"):
+        response = io.BytesIO(body.encode())
+        response.status = 200
+        response.headers = Message()
+        response.headers["Content-Type"] = content_type
+        with patch.object(self.mod.urllib.request, "urlopen", return_value=response) as send:
+            result = self.mod.probe(self.mod.DEFAULT_URL)
+        client = json.loads(send.call_args.args[0].data)["params"]["clientInfo"]
+        manifest = SCRIPT.parents[3] / ".cursor-plugin" / "plugin.json"
+        self.assertEqual(client["version"], json.loads(manifest.read_text(encoding="utf-8"))["version"])
+        return result
+
+    def test_http_200_alone_is_not_a_successful_handshake(self):
+        for body in ("<html>Not MCP</html>", '{"jsonrpc":"2.0","id":1,"result":{}}',
+                     '{"jsonrpc":"2.0","id":1,"error":{"code":-32601,"message":"Unknown method"}}'):
+            result = self.probe_body(body)
+            self.assertFalse(result["ok"])
+            self.assertEqual(result["status"], 200)
+            self.assertIn("error", result)
+
+    def test_initialize_accepts_json_and_server_sent_events(self):
+        result = {"capabilities": {}, "protocolVersion": "2024-11-05", "serverInfo": {"name": "UE", "version": "5.9"}}
+        message = {"jsonrpc": "2.0", "id": 1, "result": result}
+        body = json.dumps(message)
+        self.assertTrue(self.probe_body(body)["ok"])
+        self.assertTrue(self.probe_body(body.replace('"UE"', '""'))["ok"])
+        events = ': keepalive\n\ndata: {"jsonrpc":"2.0","method":"notifications/progress"}\n\ndata: ' + body + "\n\n"
+        self.assertTrue(self.probe_body(events, "text/event-stream; charset=utf-8")["ok"])
+        self.assertFalse(self.probe_body(json.dumps(dict(message, id=2)))["ok"])
 
     def test_env_before_default(self):
         previous = os.environ.get("UNREAL_MCP_URL")

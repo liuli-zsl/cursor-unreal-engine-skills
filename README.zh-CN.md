@@ -4,7 +4,7 @@
 
 在本地 Cursor 会话中通过 MCP 操作 Unreal Editor、按目标版本检索内置引擎工作流，或编写工具集与 Unreal Agent Skill。本插件基于 [Epic 官方 Claude Code 插件](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin) 改编，为非官方适配版。
 
-当前版本 **0.1.3**，同一插件支持 **UE 5.8 和 5.9**。三个源自上游的技能已同步 Epic **3.1.2** 更新，内容从 Antigravity 适配版 **0.1.8** 迁入。连接诊断优先使用 **Plugins → Configure** 中的地址与工程端口，不再默认先探 `8000`。
+当前版本 **0.1.4**，同一插件支持 **UE 5.8 和 5.9**。三个源自上游的技能已同步 Epic **3.1.2** 更新，内容从 Antigravity 适配版 **0.1.8** 迁入。连接诊断优先使用 **Plugins → Configure** 中的地址与工程端口，不再默认先探 `8000`。
 
 ## 安装
 
@@ -25,16 +25,22 @@ robocopy plugins\cursor-unreal-engine-skills "$env:USERPROFILE\.cursor\plugins\l
 ## 编辑器配置与第一次连接验证
 
 1. 用 Unreal Editor 打开目标工程，启用 **Unreal MCP**（`ModelContextProtocol`）和 **All Toolsets**（或需要的单个工具集），如提示重启则重启编辑器。
-2. 确认 MCP 服务已监听（UE 5.8 默认关闭自动启动，UE 5.9 Preview 默认开启）。若需在当前会话手动启动 `8000` 端口，在编辑器控制台（`~`）执行 `ModelContextProtocol.StartServer 8000`。详见 [setup.md](plugins/cursor-unreal-engine-skills/skills/unreal-mcp/references/setup.md)。
+2. 确认 MCP 服务已监听（UE 5.8 默认关闭自动启动，UE 5.9 默认开启）。若需在当前会话手动启动 `8000` 端口，在编辑器控制台（`~`）执行 `ModelContextProtocol.StartServer 8000`。详见 [setup.md](plugins/cursor-unreal-engine-skills/skills/unreal-mcp/references/setup.md)。
 3. 在与编辑器同一台机器的 Cursor 对话中发送：“使用 Unreal MCP 读取当前选中的关卡 Actor，不修改工程。”成功返回空列表即表示当前无选中对象。若编辑器在 Cursor 加载插件之后才打开，在 Cursor 的 MCP 设置中刷新或重连 `unreal` 服务。
 
-连接后按编辑器实际提供的工具发现目录：UE 5.8 使用 `describe_toolset`，UE 5.9 Preview 使用 `describe_toolsets` 和 `describe_tools`。多编辑器并行时请分配不同端口并核对当前工程实例。详见 [`unreal-mcp`](plugins/cursor-unreal-engine-skills/skills/unreal-mcp/SKILL.md) 与 [operations.md](plugins/cursor-unreal-engine-skills/skills/unreal-mcp/references/operations.md)。
+连接后按编辑器实际提供的工具发现目录：UE 5.8 使用 `describe_toolset`，UE 5.9 使用 `describe_toolsets` 和 `describe_tools`。多编辑器并行时请分配不同端口并核对当前工程实例。详见 [`unreal-mcp`](plugins/cursor-unreal-engine-skills/skills/unreal-mcp/SKILL.md) 与 [operations.md](plugins/cursor-unreal-engine-skills/skills/unreal-mcp/references/operations.md)。
 
 Cloud Agent 或运行在另一台机器上的代理访问 `127.0.0.1` 时，到达的不是用户本机的 Unreal Editor。请在编辑器所在的计算机上使用 Cursor。
 
 ## 配置地址与多编辑器连接
 
 打开本插件的 **Plugins → Configure**，修改 **Unreal MCP URL**。Cursor 保存该值，重装或升级插件不会把它恢复成默认地址。已安装的 [`mcp.json`](plugins/cursor-unreal-engine-skills/mcp.json) 在 Cursor 中为只读；要改地址时设置变量，不要改那个文件。把字段设回 `http://127.0.0.1:8000/mcp` 即恢复首次安装的默认地址。
+
+从仓库根目录运行以下命令时，请把示例地址换成实际配置。`probe.ok` 为 `true` 表示 MCP 初始化成功。普通网页和 JSON-RPC 报错会被判为失败。仍需用上面的只读查询核对目标工程。
+
+```sh
+python plugins/cursor-unreal-engine-skills/skills/unreal-mcp/scripts/resolve_mcp_url.py --url "http://127.0.0.1:8000/mcp" --probe --json
+```
 
 仅在需要同时连接多个并行编辑器时：
 
@@ -64,11 +70,14 @@ Cloud Agent 或运行在另一台机器上的代理访问 `127.0.0.1` 时，到�
 | UE 自带 · Dataflow、Chaos Cloth 与 PCG 资产 | Dataflow 图编辑、布料转换；PCG 图生成、关卡批处理、资产陈列、Biome Core 配置与排错、网格实例化、网格分区、形状语法。 | 同左，共 10 项。 |
 | UE 自带 · 新增编辑器和 UI 工作流 | — | Actor 放置、资产差异比较、版本控制、UMG 基础、焦点导航、编辑器实用控件、运行时 UI 排错、MVVM 绑定、Slate 输入、控件动画、控件说明文档。 |
 | UE 自带 · Sequencer、音频、渲染与变形 | — | Sequencer 核心、绑定、相机、Control Rig、动画工具、玩法事件、Director 蓝图、导入导出、关键帧、动画混合器；MetaSound 基础、分页、性能、预设、配方、触发拓扑、工作流选择；电影渲染图与队列、Scene Capture 诊断、ML Deformer、Texture Graph。 |
+| UE 自带 · 动画生成与定制 | — | Sequencer 中的 AnimGenOffline 轨道、Kimodo 姿势生成、Mutable 可定制对象图编辑。 |
 | UE 自带 · 引擎与平台 Markdown | — | 构建诊断、无界面运行、日志分析、体积裁剪及 6 个专题指南；另有 Wasm 部署、性能、纹理集。 |
 | UE 自带 · PCG Markdown | — | PCG 总览、调试、手动编辑、性能、低端设备、运行时生成配置与验证（含 Landscape 与 MeshTerrain 分支）。 |
 | UE 5.9 宿主集成 | — | Canvas 扩展编写（`unrealcanvas-extension-author`）与画布技能按当前 Canvas 能力使用；Unreal Assistant 共用编辑器注册表。[宿主说明](plugins/cursor-unreal-engine-skills/skills/unreal-engine-workflows/references/canvas-assistant.md) |
 
-**完整清单** · [5.8 和 5.9 共用的 21 项](plugins/cursor-unreal-engine-skills/skills/unreal-engine-workflows/references/shared.csv) · [5.9 新增的 57 项](plugins/cursor-unreal-engine-skills/skills/unreal-engine-workflows/references/ue5.9.csv)。UE 5.9 合计 78 项去重条目。
+**完整清单** · [5.8 和 5.9 共用的 21 项](plugins/cursor-unreal-engine-skills/skills/unreal-engine-workflows/references/shared.csv) · [5.9 新增的 60 项](plugins/cursor-unreal-engine-skills/skills/unreal-engine-workflows/references/ue5.9.csv)。UE 5.9 合计 81 项去重条目。
+
+按 UE 5.9 系列查询时，清单涵盖多个构建。用 `--engine` 指向具体安装即可查看找到的文件数和 `[source missing]` 标记。实测 UE 5.8.4（CL 58902052）找到 21/21 项，UE 5.9.0（CL 61469031）找到 78/81 项，缺少 3 份 Wasm 指南。控件动画优先从 `EditorToolset` 读取，旧版可回退到 `WidgetAnimationToolset`。工程实际启用了哪些技能，以 `ListSkills` 返回为准。
 
 ### 离线工作流查找
 
@@ -77,6 +86,7 @@ Cloud Agent 或运行在另一台机器上的代理访问 `127.0.0.1` 时，到�
 ```sh
 python plugins/cursor-unreal-engine-skills/skills/unreal-engine-workflows/scripts/engine_workflows.py --version 5.8
 python plugins/cursor-unreal-engine-skills/skills/unreal-engine-workflows/scripts/engine_workflows.py --version 5.9 --show SequencerCameraSkill
+python plugins/cursor-unreal-engine-skills/skills/unreal-engine-workflows/scripts/engine_workflows.py --engine "<target engine root>"
 python plugins/cursor-unreal-engine-skills/skills/unreal-engine-workflows/scripts/engine_workflows.py --engine "<target engine root>" --show BlueprintBasicsSkill --source
 ```
 
@@ -87,6 +97,8 @@ MCP 连接允许代理对运行中的编辑器执行广泛操作，包括通过 
 触发编译、Live Coding 或间接触发编译的测试/脚本均需用户明确授权。
 
 ## 验证范围
+
+0.1.4 的连接探针已在 UE 5.8.4 和 5.9.0 完成 MCP 初始化。下表中的编辑器工具调用来自早期版本。
 
 | 范围 | 结果 |
 | --- | --- |

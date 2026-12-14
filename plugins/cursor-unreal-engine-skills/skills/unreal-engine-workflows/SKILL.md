@@ -15,12 +15,15 @@ description: "Find and read built-in Unreal Engine 5.8 or 5.9 workflows from Cur
 Run [the reader](scripts/engine_workflows.py) from this skill directory inside the installed plugin (for a local-folder install, `%USERPROFILE%\.cursor\plugins\local\cursor-unreal-engine-skills\skills\unreal-engine-workflows\`), or pass its full path. `--engine` accepts the installation root or its `Engine` subdirectory. A version-only lookup works without an editor or engine installation.
 
 ```sh
-python <this skill directory>/scripts/engine_workflows.py --version 5.8
-python <this skill directory>/scripts/engine_workflows.py --version 5.9 --show SequencerCameraSkill
-python <this skill directory>/scripts/engine_workflows.py --engine "<target engine root>" --show BlueprintBasicsSkill --source
+python scripts/engine_workflows.py --version 5.8
+python scripts/engine_workflows.py --version 5.9 --show SequencerCameraSkill
+python scripts/engine_workflows.py --engine "<target engine root>"
+python scripts/engine_workflows.py --engine "<target engine root>" --show BlueprintBasicsSkill --source
 ```
 
-With both `--engine` and `--version`, the reader checks that they agree. `--show` accepts an exact catalog ID. `--source` prints local text and its path for following relative references. Compiling code, running an engine script and loading editor assets are separate operations.
+With `--engine`, the list counts files found under the selected installation and marks absent sources with `[source missing]`. The UE 5.9 catalog covers 81 workflows across builds. Some installations omit the Wasm guides or the AnimGenOffline, Kimodo and Mutable plugins. For widget animation the reader prefers `EditorToolset` and falls back to `WidgetAnimationToolset` on older builds. Only `ListSkills` confirms what the running project exposes.
+
+When you pass both `--engine` and `--version`, a series such as `5.8` accepts any patch in that series. A full version such as `5.8.4` must match `Build.version` exactly. `--show` accepts an exact catalog ID. `--source` prints local text and its path for following relative references. Compiling code, running an engine script and loading editor assets are separate operations.
 
 ## Unreal Canvas and Unreal Assistant
 

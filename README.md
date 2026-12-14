@@ -4,7 +4,7 @@ English | [简体中文](README.zh-CN.md)
 
 Use a local Cursor session to operate Unreal Editor through MCP, read version-matched built-in workflows for your project, or author toolsets and Unreal Agent Skills. This unofficial plugin adapts [Epic's Claude Code skills](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin) and brings versioned UE workflow lookup into Cursor.
 
-Version **0.1.3** supports **UE 5.8 and 5.9** in one plugin. Its three upstream-derived skills incorporate Epic's **3.1.2** update, ported from the Antigravity adaptation **0.1.8**. Connection checks prefer the **Plugins → Configure** URL and the project's MCP port before the first-setup `8000` default.
+Version **0.1.4** supports **UE 5.8 and 5.9** in one plugin. Its three upstream-derived skills incorporate Epic's **3.1.2** update, ported from the Antigravity adaptation **0.1.8**. Connection checks prefer the **Plugins → Configure** URL and the project's MCP port before the first-setup `8000` default.
 
 ## Install
 
@@ -25,16 +25,22 @@ The plugin MCP server `unreal` connects directly to the Unreal Editor over Strea
 ## Editor setup and first verification
 
 1. Open the target project in Unreal Editor, enable **Unreal MCP** (`ModelContextProtocol`) and **All Toolsets** (or the individual toolsets you need), and restart the editor if prompted.
-2. Confirm the MCP server is listening (UE 5.8 defaults auto-start to off; UE 5.9 Preview defaults to on). To start it manually for the current session on port `8000`, run `ModelContextProtocol.StartServer 8000` in the editor console (`~`). See [setup.md](plugins/cursor-unreal-engine-skills/skills/unreal-mcp/references/setup.md).
+2. Confirm the MCP server is listening (UE 5.8 defaults auto-start to off; UE 5.9 defaults to on). To start it manually for the current session on port `8000`, run `ModelContextProtocol.StartServer 8000` in the editor console (`~`). See [setup.md](plugins/cursor-unreal-engine-skills/skills/unreal-mcp/references/setup.md).
 3. In a Cursor chat on the same machine as the editor, ask: **"Read the currently selected level actors using Unreal MCP without modifying the project."** A successful response returning an empty list means no actors are selected. If the editor started after Cursor loaded the plugin, refresh or reconnect the `unreal` server in Cursor's MCP settings.
 
-When connected, use the tool catalog advertised by the running editor: UE 5.8 exposes `describe_toolset`, while UE 5.9 Preview exposes `describe_toolsets` and `describe_tools`. With multiple editors open, assign distinct ports and verify the active project instance. See [`unreal-mcp`](plugins/cursor-unreal-engine-skills/skills/unreal-mcp/SKILL.md) and [operations.md](plugins/cursor-unreal-engine-skills/skills/unreal-mcp/references/operations.md).
+When connected, use the tool catalog advertised by the running editor: UE 5.8 exposes `describe_toolset`, while UE 5.9 exposes `describe_toolsets` and `describe_tools`. With multiple editors open, assign distinct ports and verify the active project instance. See [`unreal-mcp`](plugins/cursor-unreal-engine-skills/skills/unreal-mcp/SKILL.md) and [operations.md](plugins/cursor-unreal-engine-skills/skills/unreal-mcp/references/operations.md).
 
 A Cloud Agent or any agent running on another machine cannot reach the editor at `127.0.0.1`. Use Cursor on the same computer as Unreal Editor.
 
 ## Configure the endpoint and multiple editors
 
 Open **Plugins → Configure** for this plugin and edit **Unreal MCP URL**. Cursor stores the saved value, so reinstalling or upgrading the plugin does not reset it. The installed [`mcp.json`](plugins/cursor-unreal-engine-skills/mcp.json) stays read-only; leave that file unchanged and set the variable instead. Restore the first-setup address by setting the field back to `http://127.0.0.1:8000/mcp`.
+
+Run this from the repository root with your configured URL. A true `probe.ok` confirms MCP initialization. The probe rejects web pages and JSON-RPC errors. Use the read-only query above to verify the intended project.
+
+```sh
+python plugins/cursor-unreal-engine-skills/skills/unreal-mcp/scripts/resolve_mcp_url.py --url "http://127.0.0.1:8000/mcp" --probe --json
+```
 
 Only when connecting to multiple concurrently running editors at once:
 
@@ -64,11 +70,14 @@ One installation covers both engine series. Three skills adapt Epic's MIT-licens
 | UE · Dataflow, Chaos Cloth and PCG assets | Dataflow graph editing and cloth conversion. PCG graph generation, instant level operations, asset lineups, Biome Core setup and diagnosis, mesh instancing, mesh partition and shape grammar. | Same 10 topics. |
 | UE · additional editor and UI workflows | — | Actor placement, asset diff, source control, UMG basics, focus navigation, Editor Utility Widgets, runtime UI diagnosis, MVVM binding, Slate input, widget animation and widget documentation. |
 | UE · Sequencer, audio, rendering and deformation | — | Sequencer core, bindings, camera, Control Rig, animation tools, gameplay, Director Blueprint, import/export and keyframing. Animation Mixer, MetaSound fundamentals, pages, performance, presets, recipes, trigger topology and workflow selection. Movie Render Graph and Queue, Scene Capture diagnostics, ML Deformer and Texture Graph. |
+| UE · animation generation and customization | — | AnimGenOffline tracks in Sequencer, Kimodo pose generation and Mutable Customizable Object graphs. |
 | UE · engine and platform Markdown | — | Build diagnosis, headless runs, log triage, build trimming and its six guides (measure, code, content, shaders, delivery, validate). Wasm deployment, performance and texture sets. |
 | UE · PCG Markdown | — | PCG overview, debug, manual edits, performance, low-end devices, runtime setup and validation, including Landscape and MeshTerrain variants. |
 | UE 5.9 host integrations | — | Canvas extension authoring (`unrealcanvas-extension-author`) and canvas-scoped skills depend on Canvas capabilities. Unreal Assistant uses the shared editor registry. [Host details](plugins/cursor-unreal-engine-skills/skills/unreal-engine-workflows/references/canvas-assistant.md) |
 
-**Complete lists** · [21 shared built-in workflows](plugins/cursor-unreal-engine-skills/skills/unreal-engine-workflows/references/shared.csv) · [57 additional built-in workflows for 5.9](plugins/cursor-unreal-engine-skills/skills/unreal-engine-workflows/references/ue5.9.csv). UE 5.9 has 78 distinct catalog entries.
+**Complete lists** · [21 shared built-in workflows](plugins/cursor-unreal-engine-skills/skills/unreal-engine-workflows/references/shared.csv) · [60 additional built-in workflows for 5.9](plugins/cursor-unreal-engine-skills/skills/unreal-engine-workflows/references/ue5.9.csv). UE 5.9 has 81 distinct catalog entries.
+
+The UE 5.9 catalog spans multiple builds. Pass `--engine` to count files in a specific installation and flag absent entries with `[source missing]`. We found 21/21 files on UE 5.8.4 (CL 58902052) and 78/81 on UE 5.9.0 (CL 61469031), where the three Wasm guides were absent. Widget animation resolves to `EditorToolset` first and falls back to `WidgetAnimationToolset` on older builds. Use `ListSkills` to check what the project exposes.
 
 ### Offline workflow lookup
 
@@ -77,6 +86,7 @@ Run [`engine_workflows.py`](plugins/cursor-unreal-engine-skills/skills/unreal-en
 ```sh
 python plugins/cursor-unreal-engine-skills/skills/unreal-engine-workflows/scripts/engine_workflows.py --version 5.8
 python plugins/cursor-unreal-engine-skills/skills/unreal-engine-workflows/scripts/engine_workflows.py --version 5.9 --show SequencerCameraSkill
+python plugins/cursor-unreal-engine-skills/skills/unreal-engine-workflows/scripts/engine_workflows.py --engine "<target engine root>"
 python plugins/cursor-unreal-engine-skills/skills/unreal-engine-workflows/scripts/engine_workflows.py --engine "<target engine root>" --show BlueprintBasicsSkill --source
 ```
 
@@ -87,6 +97,8 @@ The MCP connection can grant an agent broad live access to a running editor, inc
 Compilation, Live Coding, and scripts that trigger compilation require explicit user authorization.
 
 ## Verification
+
+The 0.1.4 endpoint probe completed MCP initialization on UE 5.8.4 and 5.9.0. The editor calls below were made with earlier versions.
 
 | Scope | Result |
 | --- | --- |

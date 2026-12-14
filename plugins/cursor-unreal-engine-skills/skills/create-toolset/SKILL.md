@@ -104,7 +104,7 @@ Keep what can't be inferred: units, ranges, non-obvious encodings (e.g. "a singl
 - Derive from `UToolsetDefinition` (from `ToolsetRegistry/ToolsetDefinition.h`).
 - One toolset class per `.h` / `.cpp` file.
 - For the static toolsets shown here, mark the methods with `UFUNCTION(meta = (AICallable))`. The function's doc comment becomes the AI-visible tool description.
-- In UE 5.9 Preview, also declare the access mode for each tool: `AIAccessMode = "Read"`, `"Write"` or `"Execute"`. For a Python tool use the matching `mode=unreal.ToolAccessMode.READ`, `WRITE` or `EXECUTE` on the decorator. Choose the mode that describes the tool's effects.
+- In UE 5.9, also declare the access mode for each tool: `AIAccessMode = "Read"`, `"Write"` or `"Execute"`. For a Python tool use the matching `mode=unreal.ToolAccessMode.READ`, `WRITE` or `EXECUTE` on the decorator. Choose the mode that describes the tool's effects.
 - Private helpers are static methods without `UFUNCTION(meta = (AICallable))`. Simply omit the macro and they won't be exposed.
 ```cpp
 /**

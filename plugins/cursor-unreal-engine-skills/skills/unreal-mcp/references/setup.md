@@ -15,7 +15,7 @@ not a reliable root marker. Do not edit an unrelated project.
 
 ## 2. Enable the server and tools
 
-In UE 5.8 and 5.9 Preview, check `Unreal MCP` (`ModelContextProtocol`) and `All Toolsets`
+In UE 5.8 and 5.9, check `Unreal MCP` (`ModelContextProtocol`) and `All Toolsets`
 (`AllToolsets`) through Edit > Plugins. Individual toolset plugins may replace
 the aggregate when a narrower surface is wanted. The registry dependency is
 enabled automatically. Restart only as part of an authorized setup action.
@@ -26,15 +26,15 @@ Enabling only the transport does not guarantee the required toolsets are loaded.
 ## 3. Start the intended endpoint
 
 Read the intended editor's existing settings and startup logs first. Preserve
-its port and URL path. UE 5.8 documents auto-start as off by default. In 5.9
-Preview it defaults to on, under Editor Preferences > Agentic Workflows > Model
-Context Protocol. In the example below use the section for your engine and
+its port and URL path. Auto-start defaults to off in UE 5.8. The UE 5.9 base
+configuration enables it. Check Editor Preferences > Agentic Workflows > Model
+Context Protocol in 5.9. In the example below use the section for your engine and
 put the three values under that section.
 
 | Engine | Section in `EditorPerProjectUserSettings.ini` |
 | --- | --- |
 | UE 5.8 | `[/Script/ModelContextProtocolEngine.ModelContextProtocolSettings]` |
-| UE 5.9 Preview | `[/Script/ModelContextProtocol.ModelContextProtocolSettings]` |
+| UE 5.9 | `[/Script/ModelContextProtocol.ModelContextProtocolSettings]` |
 
 ```ini
 bAutoStartServer=True

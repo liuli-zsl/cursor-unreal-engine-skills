@@ -57,8 +57,10 @@ Example against the open project:
 python skills/unreal-mcp/scripts/resolve_mcp_url.py --project "<project root or .uproject>" --probe --json
 ```
 
-Report the resolved `url` and `source`. A listener on 8000 owned by a
-non-Unreal process is not the configured editor endpoint.
+Report the resolved `url` and `source`. With `--probe`, check `probe.ok`. An
+HTTP 200 can still carry a JSON-RPC error or an unrelated web page. UE 5.8
+may return an empty server name. After a successful handshake, verify the
+project identity and run a read-only tool before reporting editor access.
 
 ## Cursor operating contract
 
@@ -84,7 +86,7 @@ need to find the toolset. Follow the route the server offers:
 | Advertised tools | How to obtain the schema |
 | --- | --- |
 | `describe_toolset` (UE 5.8) | Pass the exact toolset name in `toolset_name`. Read the selected tool's schema. |
-| `describe_toolsets` and `describe_tools` (UE 5.9 Preview) | List tools with `toolset_names` (an array). For a known tool, pass its qualified name in the `tool_names` array to `describe_tools`. To fetch schemas for a whole toolset, pass `include_schemas: true` to `describe_toolsets`. |
+| `describe_toolsets` and `describe_tools` (UE 5.9) | List tools with `toolset_names` (an array). For a known tool, pass its qualified name in the `tool_names` array to `describe_tools`. To fetch schemas for a whole toolset, pass `include_schemas: true` to `describe_toolsets`. |
 | Domain tool exposed directly (tool search disabled) | Read its advertised schema and call its native handle directly. |
 
 In tool-search mode, use `call_tool` with the returned toolset name in

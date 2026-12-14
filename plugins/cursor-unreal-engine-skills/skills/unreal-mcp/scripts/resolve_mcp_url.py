@@ -18,6 +18,7 @@ import re
 import sys
 import urllib.error
 import urllib.request
+from urllib.parse import urlsplit
 from pathlib import Path
 
 DEFAULT_URL = "http://127.0.0.1:8000/mcp"
@@ -45,17 +46,17 @@ PATH_RE = re.compile(r"^ServerUrlPath\s*=\s*(\S+)\s*$", re.IGNORECASE)
 
 
 def normalize_url(url: str) -> str:
-    value = url.strip().rstrip("/")
-    if not value:
-        raise ValueError("URL is empty")
-    if "://" not in value:
-        raise ValueError(f"URL must be absolute http(s): {url!r}")
+    value = url.strip()
+    parsed = urlsplit(value)
+    if (parsed.scheme not in ("http", "https") or not parsed.hostname or parsed.port == 0
+            or parsed.username is not None or parsed.fragment or any(ch.isspace() for ch in value)):
+        raise ValueError("Expected an absolute HTTP(S) URL without credentials, whitespace or a fragment.")
     return value
 
 
 def url_from_port(port: int, path: str = "/mcp", host: str = "127.0.0.1") -> str:
     path = path if path.startswith("/") else f"/{path}"
-    return f"http://{host}:{port}{path}"
+    return normalize_url(f"http://{host}:{port}{path}")
 
 
 def read_project_ini(project: Path | None) -> tuple[str | None, str]:
@@ -75,7 +76,7 @@ def read_project_ini(project: Path | None) -> tuple[str | None, str]:
         in_section = False
         port = None
         path = "/mcp"
-        for line in ini.read_text(encoding="utf-8", errors="ignore").splitlines():
+        for line in ini.read_text(encoding="utf-8-sig", errors="ignore").splitlines():
             stripped = line.strip()
             if stripped.startswith("[") and stripped.endswith("]"):
                 in_section = bool(INI_SECTION_RE.match(stripped))
@@ -160,7 +161,42 @@ def resolve_url(
     raise ValueError("No configured Unreal MCP URL found (refused to use the 8000 default).")
 
 
+def initialize_response(response) -> dict:
+    """Read a matching JSON-RPC response without waiting for a live SSE stream to close."""
+    if response.headers.get_content_type() != "text/event-stream":
+        message = json.load(response)
+    else:
+        fields = []
+        for line in response:
+            line = line.decode("utf-8").rstrip("\r\n")
+            if line.startswith("data:"):
+                fields.append(line[5:].lstrip(" "))
+            elif not line and fields:
+                message = json.loads("\n".join(fields))
+                fields.clear()
+                if isinstance(message, dict) and message.get("id") == 1:
+                    break
+        else:
+            raise ValueError("No MCP initialize response in the event stream.")
+    if (not isinstance(message, dict) or message.get("jsonrpc") != "2.0"
+            or type(message.get("id")) is not int or message["id"] != 1):
+        raise ValueError("Expected a JSON-RPC 2.0 response to initialize.")
+    if "error" in message:
+        error = message["error"]
+        reason = error.get("message") if isinstance(error, dict) else None
+        raise ValueError(f"MCP initialize failed: {reason or 'JSON-RPC error'}")
+    # UE 5.8 can return an empty serverInfo.name even for a working editor.
+    result = message.get("result")
+    if (not isinstance(result, dict) or not isinstance(result.get("protocolVersion"), str)
+            or not result["protocolVersion"] or not isinstance(result.get("capabilities"), dict)
+            or not isinstance(result.get("serverInfo"), dict) or not isinstance(result["serverInfo"].get("name"), str)):
+        raise ValueError("Incomplete MCP initialize result.")
+    return message
+
+
 def probe(url: str, timeout: float = 5.0) -> dict:
+    manifest = Path(__file__).resolve().parents[3] / ".cursor-plugin" / "plugin.json"
+    version = json.loads(manifest.read_text(encoding="utf-8"))["version"]
     body = json.dumps(
         {
             "jsonrpc": "2.0",
@@ -169,7 +205,7 @@ def probe(url: str, timeout: float = 5.0) -> dict:
             "params": {
                 "protocolVersion": "2024-11-05",
                 "capabilities": {},
-                "clientInfo": {"name": "cursor-unreal-resolve-mcp-url", "version": "0.1.2"},
+                "clientInfo": {"name": "cursor-unreal-resolve-mcp-url", "version": version},
             },
         }
     ).encode("utf-8")
@@ -184,11 +220,14 @@ def probe(url: str, timeout: float = 5.0) -> dict:
     )
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            raw = response.read().decode("utf-8", errors="replace")
+            try:
+                message = initialize_response(response)
+            except ValueError as exc:
+                return {"ok": False, "status": response.status, "error": str(exc)}
             return {
                 "ok": True,
-                "status": getattr(response, "status", 200),
-                "body_preview": raw[:500],
+                "status": response.status,
+                "body_preview": json.dumps(message, ensure_ascii=False)[:500],
             }
     except urllib.error.HTTPError as exc:
         return {"ok": False, "status": exc.code, "error": str(exc)}
